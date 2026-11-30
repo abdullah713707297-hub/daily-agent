@@ -1,0 +1,22 @@
+name: daily
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 agent.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JOB_PROMPT: "In Arabic, give me 3 things for today: (1) a new short advice-story idea for a Yemeni grandfather and grandson YouTube channel, (2) an idea for an AI-made ad, (3) one English word with a simple example sentence."
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add output
+          git commit -m "daily output" || exit 0
+          git push
